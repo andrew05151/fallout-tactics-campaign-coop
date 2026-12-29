@@ -1,0 +1,129 @@
+Fallout Tactics Co-op Source-Available License
+Version 1.0
+
+Copyright (c) 2026 Andrew05151, for the Fallout Tactics Co-op project.
+All rights reserved, except as granted below.
+
+The source is public so that players can see how the mod works, learn from
+it, use it privately and help improve it. This is not an open-source license:
+redistribution and reuse in other projects need permission.
+
+
+1. Terms used here
+
+"Project Material" means the original source code, campaign modifications,
+programs, documentation and artwork in this repository and in the official
+releases of the mod, as far as the copyright holder has rights in them. It
+does not include Third-Party Material or Game Material.
+
+"Third-Party Material" means components under their own licenses, as listed in
+the third-party notices supplied with the Project Material.
+
+"Game Material" means Fallout Tactics, its program, files, story, characters,
+names and artwork, and the Fallout setting.
+
+"Official Project" means the repository
+https://github.com/andrew05151/fallout-tactics-campaign-coop
+and the release pages linked from it.
+
+"Commercial use" means use intended for, or directed toward, payment or other
+commercial advantage. Examples are selling the mod or access to it, and
+including Project Material in a paid product or service.
+
+
+2. What you may do
+
+Free of charge, for personal and non-commercial purposes, you may:
+
+a) install and play the mod, alone or with other players;
+b) read, inspect and study the source code;
+c) compile the source code;
+d) modify the Project Material for your own private use;
+e) make the copies you need for these purposes, including backups.
+
+You may also publish screenshots, videos and streams of the mod being played,
+including on platforms that pay you for them.
+
+These permissions are worldwide and non-exclusive, and you cannot transfer
+them to others.
+
+
+3. What needs prior written permission
+
+Without prior written permission from the copyright holder, you may not:
+
+a) redistribute the mod or other Project Material, in original or compiled
+   form, for example by uploading, mirroring or repackaging it;
+b) publish or share modified versions, or programs built from them;
+c) incorporate Project Material, including code, campaign modifications or
+   artwork, into another project;
+d) make commercial use of Project Material.
+
+You may always link to the Official Project. Each player should get the mod
+from there.
+
+To ask for permission, open an issue in the Official Project. Permission
+counts only if the copyright holder gives it in writing, and it covers only
+what it names.
+
+
+4. Contributions
+
+Contributions to the Official Project are welcome.
+
+a) As an exception to section 3, you may keep a fork on GitHub and publish
+   your changes in it to prepare and submit contributions to the Official
+   Project. This does not allow releases, compiled downloads or a separate
+   project.
+b) You keep the copyright in your contribution. By submitting it, you give the
+   copyright holder a perpetual, irrevocable, worldwide, non-exclusive and
+   royalty-free right to use, modify, publish, distribute and sublicense it as
+   part of the project, under this license or other terms.
+c) By submitting a contribution, you confirm that you have the right to do so,
+   and you name any third-party material in it and its license.
+
+The Official Project does not have to accept a contribution.
+
+
+5. Third-Party Material
+
+Third-Party Material stays under its own licenses. This license neither
+replaces nor restricts them. In particular, the parts taken from the Fallout
+Tactics Script Extender (FTSE) remain under the MIT License, Copyright (c)
+2018 melindil.
+
+
+6. Fallout intellectual property
+
+The project claims no ownership of Game Material. It belongs to its respective
+rights holders. This license grants no rights in it, and you need your own
+lawful copy of the game. The project is unofficial and is not affiliated with
+or endorsed by the rights holders.
+
+
+7. Notices
+
+Every copy must keep this license and all copyright, license and third-party
+notices intact.
+
+
+8. End of the permissions
+
+If you break this license, your permissions under it end automatically. You
+must then stop using the Project Material and delete your copies.
+
+
+9. Rights under the law and GitHub's terms
+
+This license does not limit rights that the law gives you and that cannot be
+excluded, such as fair use or similar exceptions. It also does not limit what
+GitHub's Terms of Service allow GitHub users to do within GitHub.
+
+
+10. No warranty
+
+The Project Material is provided "as is", without warranty of any kind,
+express or implied, including the warranties of merchantability, fitness for a
+particular purpose and non-infringement. As far as the law allows, the
+copyright holder and the contributors are not liable for any claim, damages or
+other liability arising from the Project Material or its use.

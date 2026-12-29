@@ -1,0 +1,29 @@
+# Your copy of the game and anything built from it.  Never commit these.
+/game/
+*.bos
+*.mis
+*.ent
+*.sav
+*.cam
+BOS*.exe
+
+# Build results and downloaded inputs
+/build/
+/dist/
+/inputs/
+/packaging/windows/own-build/
+/packaging/windows/bin/*.exe
+*.exe
+*.dll
+*.pyd
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs and editors
+*.log
+.idea/
+.vscode/

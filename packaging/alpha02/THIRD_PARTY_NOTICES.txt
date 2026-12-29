@@ -1,0 +1,44 @@
+FALLOUT TACTICS CO-OP: THIRD-PARTY NOTICES
+
+The project's own code, campaign modifications and artwork are under the
+Fallout Tactics Co-op Source-Available License (LICENSE.txt in this folder).
+The components below keep their own licenses and copyright notices, which must
+stay intact. The project's license does not restrict them.
+
+File names are relative to the folder of the package or the installed game.
+
+
+Fallout Tactics Script Extender (FTSE)
+  MIT License, Copyright (c) 2018 melindil
+  https://github.com/melindil/FTSE
+  Used in: tools/campaign_ftse_fixes.py (byte changes for combat and perk
+  defects) and tools/campaign_special_exhausted.py (fix for the crash after
+  all special encounters were used). These byte changes remain under the MIT
+  License.
+  License text: packaging/alpha02/LICENSE-FTSE.txt
+
+Python 3.14 (embeddable package from python.org)
+  Python Software Foundation License, with the licenses of the libraries
+  Python contains
+  License text: coop-runtime/python/LICENSE.txt
+
+Network Helper (only in packages that include it)
+  The helper is the project's own program. The built program also contains
+  MiniUPnPc (BSD 3-Clause), CPython, Tcl/Tk, the PyInstaller boot loader
+  (GPL 2.0 or later with its boot loader exception), and LLVM and MinGW-w64
+  runtime parts.
+  License texts: packaging/windows/network-helper-licences.txt
+
+
+References that are not included
+
+The Fallout Tactics Unofficial Patch was consulted to find and check known
+defects of the original game. Its code and files are not included.
+
+
+Fallout Tactics
+
+Fallout Tactics and its assets belong to their respective rights holders. The
+project claims no ownership of them. This package contains no original game
+files; Setup builds the co-op game from the player's own copy. This is an
+unofficial fan project, not affiliated with or endorsed by the rights holders.

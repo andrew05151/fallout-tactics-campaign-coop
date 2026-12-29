@@ -1,0 +1,19 @@
+{
+ "compiler": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+ "programs": {
+  "Fallout Co-op Launcher.exe": {
+   "bytes": 177664,
+   "sha256": "707788b072d12beaae028170a71caa6ed4bcbadb59e1b891a07b4ccc199e4f8e"
+  },
+  "Fallout Tactics Co-op Setup.exe": {
+   "bytes": 199168,
+   "sha256": "fb5345b23b9c84bd03da77b4cc840159886f1d0810478cc53c46321997a58dfb"
+  }
+ },
+ "sources": {
+  "Common.cs": "518ecfd73b1f7df51614417a25c10f8192746f53e44ff92e29f663b0ad02ac74",
+  "Launcher.cs": "9a448793dbcd89f8c5bcbe5e1bad9321c4fb2a343fadb58d27e7b92ade72f417",
+  "Setup.cs": "9d78a490cd3b5362731d0506939bdadba4d4c798f90ded69d216298efd9ad985",
+  "app.manifest": "9b49c29e5facd0061148abdaab7f061b7f7773637c5fde876e9fa9b687d41c5b"
+ }
+}

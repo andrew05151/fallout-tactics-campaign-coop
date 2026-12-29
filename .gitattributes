@@ -1,0 +1,2 @@
+# The installer checks files byte for byte: no line-ending conversion anywhere.
+* -text

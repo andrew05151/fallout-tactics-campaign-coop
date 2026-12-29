@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd -- "$(dirname -- "$0")"
+if [ ! -f build/libnetwork_helper.so ] || [ native.c -nt build/libnetwork_helper.so ]; then
+    sh ./build.sh
+fi
+exec python3 ./network_helper.py "$@"
