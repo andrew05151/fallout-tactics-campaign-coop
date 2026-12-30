@@ -405,12 +405,15 @@ def copy_source(source,stage,entries,progress,check):
 
 def full_colour(stage):
     """Steam's copy of the game comes with 16-bit colour, with which the game can stop at the start ("Could not create primary and back
-    surfaces"), as current Windows has 32-bit screen modes.  The new copy gets 32; the original folder keeps its setting."""
+    surfaces"), as current Windows has 32-bit screen modes.  The new copy gets 32; the original folder keeps its setting.
+    A write-protected file (some players protect it to keep their resolution) is changed too and stays protected."""
     path=stage/SETTINGS
-    if not path.is_file():return
+    if not path.is_file() or path.stat().st_size>1024*1024:return
     raw=safe.regular(path,1024*1024)
     new=re.sub(rb'(?m)^(\{display\.bpp\} = \{)16(?=\}\r?$)',rb'\g<1>32',raw)
-    if new!=raw:safe._replace(path,new,safe.sha(raw))
+    if new==raw:return
+    mode=stat.S_IMODE(path.stat().st_mode)
+    os.chmod(path,mode|stat.S_IWRITE);safe._replace(path,new,safe.sha(raw));os.chmod(path,mode)      # Windows does not replace a protected file
 
 
 def long_path(path):

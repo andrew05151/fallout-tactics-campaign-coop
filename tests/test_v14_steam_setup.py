@@ -1,5 +1,6 @@
 """Version 1.4 for Steam: what Setup looks for, and that the package builder takes only the programs its record names."""
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -77,6 +78,24 @@ class ColourDepth(unittest.TestCase):
         for raw in (b'{display.bpp} = {32}\r\n', b'{display.bpp} = {0}\r\n', b'{display.bpp} = {160}\r\n', b'', b'\xe9\xff'):
             self.assertEqual(self.after(raw), raw)
 
+    def test_a_protected_file_is_changed_and_stays_protected(self):
+        self.config.write_bytes(b'{display.bpp} = {16}\r\n')
+        self.config.chmod(0o444)
+        real = os.replace
+
+        def windows(source, target):                    # as Windows does: a write-protected file is not replaced
+            if not os.stat(target).st_mode & 0o200:
+                raise PermissionError(5, 'Access is denied')
+            real(source, target)
+        with patch('os.replace', windows):
+            frontend.install.full_colour(self.stage)
+        self.assertEqual(self.config.read_bytes(), b'{display.bpp} = {32}\r\n')
+        self.assertEqual(self.config.stat().st_mode & 0o777, 0o444)
+
+    def test_a_huge_file_is_left_alone(self):
+        raw = b'{display.bpp} = {16}\n' + b'x' * 1024 * 1024
+        self.assertEqual(self.after(raw), raw)
+
     def test_a_game_without_settings_is_no_problem(self):
         frontend.install.full_colour(self.stage)
         self.assertEqual(list(self.config.parent.iterdir()), [])
@@ -96,7 +115,8 @@ class ReleasedPrograms(unittest.TestCase):
         self.root = Path(folder.name)
         (self.root / 'packaging/windows/bin').mkdir(parents=True)
         (self.root / 'packaging/windows/src').mkdir()
-        (self.root / 'packaging/windows/src/Setup.cs').write_bytes(b'source')
+        for name in frontend.WINDOWS_SOURCES:
+            (self.root / 'packaging/windows/src' / name).write_bytes(b'source')
         self.setup_name, self.launcher = frontend.install.WINDOWS_PROGRAMS
         members = patch.object(frontend.install, 'WINDOWS_MEMBERS', frozenset((self.setup_name, self.launcher)))
         members.start()
@@ -110,7 +130,8 @@ class ReleasedPrograms(unittest.TestCase):
 
     def record(self, setup, launcher, source=b'source'):
         digest = lambda raw: frontend.sha256(raw).hexdigest()
-        (self.root / 'packaging/windows/bin/build.json').write_text(json.dumps(dict(sources={'Setup.cs': digest(source)},
+        (self.root / 'packaging/windows/bin/build.json').write_text(json.dumps(dict(
+            sources={name: digest(source) for name in frontend.WINDOWS_SOURCES},
             programs={self.setup_name: dict(sha256=digest(setup)), self.launcher: dict(sha256=digest(launcher))})))
 
     def test_the_new_setup_replaces_the_released_one(self):
@@ -127,6 +148,11 @@ class ReleasedPrograms(unittest.TestCase):
             frontend.released_members(self.root, self.installer, self.new)
         self.record(b'new setup', b'launcher', b'changed')
         with self.assertRaisesRegex(ValueError, 'Pinned input differs'):
+            frontend.released_members(self.root, self.installer, self.new)
+
+    def test_a_source_that_the_record_does_not_name_is_refused(self):
+        (self.root / 'packaging/windows/src/Extra.cs').write_bytes(b'source')
+        with self.assertRaisesRegex(ValueError, 'exactly the Windows sources'):
             frontend.released_members(self.root, self.installer, self.new)
 
 

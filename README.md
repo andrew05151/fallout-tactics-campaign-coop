@@ -35,7 +35,7 @@ Both players need:
 ## Installation
 
 1. Install Fallout Tactics from Steam or GOG.
-2. Download `Fallout-Tactics-Co-op-1.4-Steam.exe` from the [V1.4 release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4) and run it. It works with both the Steam and the GOG copy. (`Fallout-Tactics-Co-op-1.4.exe` is the earlier installer of the same version. It does not find a Steam copy by itself.)
+2. Download `Fallout-Tactics-Co-op-1.4-Steam.exe` from the [V1.4 release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4) and run it. It works with both the Steam and the GOG copy. (`Fallout-Tactics-Co-op-1.4.exe` is the earlier installer of the same version, made for the GOG copy.)
 3. Select your original game folder if Setup has not found it automatically. In Steam, right-click the game and choose **Manage > Browse local files** to see where it is.
 4. Choose a separate installation folder, outside Program Files, your Steam library and cloud-synchronized folders.
 5. Choose any optional features, including Solo Play and a desktop shortcut. If updating from an earlier Co-op version, you can also import your existing saves.
@@ -115,7 +115,7 @@ Third-party components keep their own licenses, including the MIT-licensed parts
 
 ## Source and building
 
-This repository holds the source of version 1.4: the engine and campaign changes, the launcher, the installer and the Network Helper. It contains no original game files. To build the installer you need your own unmodified Steam or GOG copy of the game.
+This repository holds the source of version 1.4: the engine and campaign changes, the launcher, the installer and the Network Helper. It contains no original game files. To build the installer you need your own unmodified English Steam or GOG copy of the game.
 
 - [Building the installer](docs/BUILDING.md)
 - [How the mod is put together](docs/ARCHITECTURE.md)

@@ -42,14 +42,20 @@ def pinned(path, expected):
     return raw
 
 
-def programs(root, built=None):
-    built = Path(built or root / 'packaging/windows/bin')
+def build_record(root, built):
+    """build.json, after a check that it names exactly the sources that are here."""
     record = json.loads((built / 'build.json').read_text())
     present = {path.name for path in (root / 'packaging/windows/src').iterdir()}
     if set(record['sources']) != set(WINDOWS_SOURCES) or present != set(WINDOWS_SOURCES):
         raise ValueError('The build record must name exactly the Windows sources')
     for name, expected in record['sources'].items():
         pinned(root / 'packaging/windows/src' / name, expected)
+    return record
+
+
+def programs(root, built=None):
+    built = Path(built or root / 'packaging/windows/bin')
+    record = build_record(root, built)
     if set(record['programs']) != set(install.WINDOWS_PROGRAMS):
         raise ValueError('Both Windows programs required')
     return {name: pinned(built / name, record['programs'][name]['sha256']) for name in install.WINDOWS_PROGRAMS}
@@ -104,9 +110,7 @@ def released_members(root, installer, setup=None):
         result = {name: archive.read(name) for name in sorted(install.WINDOWS_MEMBERS)}
     if setup:
         result['Fallout Tactics Co-op Setup.exe'] = Path(setup).read_bytes()
-    record = json.loads((Path(root) / 'packaging/windows/bin/build.json').read_text())
-    for name, expected in record['sources'].items():
-        pinned(Path(root) / 'packaging/windows/src' / name, expected)
+    record = build_record(Path(root), Path(root) / 'packaging/windows/bin')
     for name in install.WINDOWS_PROGRAMS:
         if sha256(result[name]).hexdigest() != record['programs'][name]['sha256']:
             raise ValueError('Not the program that build.json names: ' + name)
