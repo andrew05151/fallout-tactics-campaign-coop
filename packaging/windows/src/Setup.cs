@@ -332,6 +332,98 @@ namespace FalloutCoop
         }
     }
 
+    // Where Steam has Fallout Tactics.  Everything is only read, and whatever is missing or cannot be read is passed over: the folder can
+    // always be chosen by hand.
+    internal static class Steam
+    {
+        private const string App = "38420", Usual = "Fallout Tactics";
+
+        // The Steam folders of this PC: what Steam records for the PC and (in small letters) for the user, then its usual place.
+        internal static List<string> Roots()
+        {
+            List<string> roots = new List<string>();
+            Recorded(roots, Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath");
+            Recorded(roots, Registry.LocalMachine, @"SOFTWARE\Valve\Steam", "InstallPath");
+            Recorded(roots, Registry.CurrentUser, @"Software\Valve\Steam", "SteamPath");
+            roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam"));
+            return roots;
+        }
+
+        // The game folders in every library of these Steam folders, each once, in that order.
+        internal static List<string> Games(IEnumerable<string> roots)
+        {
+            List<string> libraries = new List<string>(), games = new List<string>();
+            foreach (string root in roots)
+            {
+                Add(libraries, root);
+                foreach (string list in new string[] { @"steamapps\libraryfolders.vdf", @"config\libraryfolders.vdf" })
+                {
+                    string text = Read(root, list);
+                    // "path" "D:\\SteamLibrary" today, "1" "D:\\SteamLibrary" in older lists; other numbers there are not paths
+                    foreach (Match entry in Regex.Matches(text, "\"(?:path|[0-9]+)\"\\s+\"([A-Za-z]:(?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.IgnoreCase))
+                        Add(libraries, Value(entry));
+                }
+            }
+            foreach (string library in libraries)
+            {
+                Match named = Regex.Match(Read(library, @"steamapps\appmanifest_" + App + ".acf"),
+                    "\"installdir\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.IgnoreCase);
+                foreach (string name in new string[] { named.Success ? Value(named) : Usual, Usual })
+                    try
+                    {
+                        string game = Path.Combine(library, @"steamapps\common", name);
+                        if (File.Exists(Path.Combine(game, "BOS.exe"))) Add(games, game);
+                    }
+                    catch (ArgumentException) { }
+            }
+            return games;
+        }
+
+        internal static bool InLibrary(string game)
+        {
+            return game.Replace('/', '\\').IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string Value(Match entry) { return Regex.Replace(entry.Groups[1].Value, @"\\(.)", "$1"); }
+
+        private static void Recorded(List<string> found, RegistryKey hive, string key, string name)
+        {
+            try
+            {
+                using (RegistryKey steam = hive.OpenSubKey(key))
+                {
+                    string path = steam == null ? null : steam.GetValue(name) as string;
+                    if (!string.IsNullOrEmpty(path)) found.Add(path);
+                }
+            }
+            catch (System.Security.SecurityException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
+        }
+
+        private static string Read(string folder, string name)
+        {
+            try { return File.ReadAllText(Path.Combine(folder, name)); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (ArgumentException) { }
+            catch (NotSupportedException) { }
+            return "";
+        }
+
+        // Steam writes its own folder with forward slashes and in small letters.
+        private static void Add(List<string> folders, string folder)
+        {
+            try { folder = Path.GetFullPath(folder); }
+            catch (ArgumentException) { return; }
+            catch (NotSupportedException) { return; }
+            catch (PathTooLongException) { return; }
+            if (folder.Length > 3) folder = folder.TrimEnd('\\');
+            foreach (string known in folders) if (string.Equals(known, folder, StringComparison.OrdinalIgnoreCase)) return;
+            folders.Add(folder);
+        }
+    }
+
     internal static class Shortcut
     {
         [ComImport, Guid("00021401-0000-0000-C000-000000000046")] private class ShellLinkObject { }
@@ -496,7 +588,7 @@ namespace FalloutCoop
             try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
             // one row per choice: at 150 % scaling on a 1080-line screen the text is large compared with the artwork
-            AddLabel("Original GOG game folder", 40, 1096, 330, 44);
+            AddLabel("Original game folder", 40, 1096, 330, 44);
             source = AddField(380, 1100, 840);
             browseSource = AddButton("Browse...", 1236, 1096, 172, 44);
             AddLabel("New co-op game folder", 40, 1146, 330, 44);
@@ -548,14 +640,17 @@ namespace FalloutCoop
                             }
             }
             catch (System.Security.SecurityException) { }
+            guesses.InsertRange(0, Steam.Games(Steam.Roots()));
             foreach (string guess in guesses)
                 if (File.Exists(Path.Combine(guess, "BOS.exe"))) { source.Text = guess; target.Text = Free(Beside(guess)); break; }
             string found = Earlier();
             earlier.Text = found; bring.Checked = found.Length > 0;
         }
 
+        // Not beside a Steam game: that is Steam's own library folder.
         private static string Beside(string game)
         {
+            if (Steam.InLibrary(game)) return Path.Combine(Path.GetPathRoot(game), "Games", "Fallout Tactics Co-op");
             string parent = Path.GetDirectoryName(game.TrimEnd('\\'));
             return Path.Combine(parent ?? game, "Fallout Tactics Co-op");
         }
@@ -603,12 +698,13 @@ namespace FalloutCoop
                  Path.GetFileName(folder).StartsWith("Fallout Tactics Co-op", StringComparison.OrdinalIgnoreCase));
         }
 
-        // The most recently played earlier co-op folder beside the game or at the top of drive C:, or nothing.
+        // The most recently played earlier co-op folder beside the game or the new folder, or at the top of drive C:, or nothing.
         private string Earlier()
         {
             string best = ""; DateTime newest = DateTime.MinValue;
             List<string> places = new List<string> { @"C:\" };
             if (source.Text.Length > 0) places.Add(Path.GetDirectoryName(source.Text));
+            if (target.Text.Length > 0) places.Add(Path.GetDirectoryName(target.Text));
             foreach (string place in places)
             {
                 string[] folders;
@@ -714,7 +810,7 @@ namespace FalloutCoop
 
         private void BrowseSource()
         {
-            string chosen = Choose("Select your original GOG Fallout Tactics folder (the one with BOS.exe)", source.Text);
+            string chosen = Choose("Select your original Fallout Tactics folder (the one with BOS.exe)", source.Text);
             if (chosen == null) return;
             source.Text = chosen;
             try { if (target.Text.Trim().Length == 0) target.Text = Free(Beside(chosen)); }
@@ -886,7 +982,7 @@ namespace FalloutCoop
                 choices.Source = Full(from); choices.Target = Full(to); choices.Earlier = old.Length > 0 ? Full(old) : "";
                 choices.Solo = solo.Checked; choices.Desktop = desktop.Checked;
                 if (!File.Exists(Path.Combine(choices.Source, "BOS.exe")))
-                { Show("That is not a GOG Fallout Tactics folder.", "BOS.exe is not in " + choices.Source, Bad); return; }
+                { Show("That is not a Fallout Tactics folder.", "BOS.exe is not in " + choices.Source, Bad); return; }
                 bool there = Installation.Is(choices.Target);
                 string hint = Refused(choices.Source, choices.Target, choices.Earlier) ?? (there ? null : Unwritable(choices.Target));
                 if (hint != null) { Show("Choose another folder.", hint, Bad); return; }
@@ -1114,17 +1210,17 @@ namespace FalloutCoop
         {
             string said = Installer.Said(problem), help = "";
             if (said.Contains("BOS.exe") && (said.Contains("WinError 2") || said.Contains("WinError 3")))
-                help = "That is not a GOG Fallout Tactics folder: BOS.exe is not in it.  ";
+                help = "That is not a Fallout Tactics folder: BOS.exe is not in it.  ";
             else if (said.Contains("Fresh target and existing parent required"))
                 help = Directory.Exists(target) || File.Exists(target)
                     ? "The destination already exists.  Choose a folder name that does not exist yet.  "
                     : "The folder that should contain the destination does not exist.  ";
             else if (said.Contains("Unsupported original input"))
-                help = "That is not an unmodified, supported GOG Fallout Tactics folder.  ";
+                help = "That is not an unmodified, supported Fallout Tactics folder (Steam or GOG).  ";
             else if (said.Contains("Source contains Python files"))
-                help = "The source folder holds Python files that the co-op game could run instead of its own.  Select an unmodified GOG folder.  ";
+                help = "The source folder holds Python files that the co-op game could run instead of its own.  Select an unmodified game folder.  ";
             else if (said.Contains("Source contains existing"))
-                help = "The source folder already contains a co-op installation.  Select the original GOG folder.  ";
+                help = "The source folder already contains a co-op installation.  Select the original game folder.  ";
             else if (said.Contains("Insufficient independent-copy space") || said.Contains("Errno 28"))
                 help = "There is not enough free disk space for the copy.  ";
             else if (said.Contains("WinError 5") || said.Contains("Errno 13"))

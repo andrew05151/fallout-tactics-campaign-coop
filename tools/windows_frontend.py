@@ -97,7 +97,17 @@ def members(root, python_runtime, network_helper, built=None, own_helper=False):
     return result
 
 
-def released_members(installer):
-    """The same members, taken out of a released one-file Setup, which is a ZIP with the Setup program in front."""
+def released_members(root, installer, setup=None):
+    """The same members, taken out of a released one-file Setup, which is a ZIP with the Setup program in front.  ``setup`` is a newer
+    Setup program to use in place of the one in there.  Both programs must be the ones that build.json names for the sources."""
     with zipfile.ZipFile(installer) as archive:
-        return {name: archive.read(name) for name in sorted(install.WINDOWS_MEMBERS)}
+        result = {name: archive.read(name) for name in sorted(install.WINDOWS_MEMBERS)}
+    if setup:
+        result['Fallout Tactics Co-op Setup.exe'] = Path(setup).read_bytes()
+    record = json.loads((Path(root) / 'packaging/windows/bin/build.json').read_text())
+    for name, expected in record['sources'].items():
+        pinned(Path(root) / 'packaging/windows/src' / name, expected)
+    for name in install.WINDOWS_PROGRAMS:
+        if sha256(result[name]).hexdigest() != record['programs'][name]['sha256']:
+            raise ValueError('Not the program that build.json names: ' + name)
+    return result

@@ -1,4 +1,4 @@
-"""Version 1.4: the installer with the new license recognizes a game folder of the first 1.4 package, and nothing else."""
+"""Version 1.4: the installer with the new license recognizes a game folder of the two earlier 1.4 packages, and nothing else."""
 from pathlib import Path
 import sys
 import tempfile
@@ -41,9 +41,10 @@ class SameGamePackage(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
-    def test_the_release_names_the_first_package(self):
+    def test_the_release_names_the_first_and_the_published_package(self):
         source = (ROOT / 'packaging/alpha02/alpha02_install.py').read_text()
-        self.assertIn("SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',)", source)
+        self.assertIn("SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',\n"
+                      "           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30')\n", source)
 
     def test_both_packages_of_the_version_pass(self):
         for raw, notice in ((self.first, b'first'), (self.current, b'second')):

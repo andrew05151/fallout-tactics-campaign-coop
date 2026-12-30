@@ -6,7 +6,7 @@ The result is the installer `Fallout-Tactics-Co-op-1.4.exe`. The build only read
 
 - Linux with Python 3.14 and GNU binutils (`as`, `ld`, `objcopy`, `nm`, with 32-bit x86 support). The release was built this way. Python 3.14 matters only if you want the identical file, because other versions may compress differently. Building on Windows itself is not tested.
 - About 1 GB of free space. A build takes under a minute on a current PC.
-- An **unmodified** GOG installation of Fallout Tactics. `BOS.exe` must have the SHA-256 `c5b91fe56ef8de118ce22ccd5e6512f217ca16c8b8758ea14c626229eb5a4e40`; the build checks it.
+- An **unmodified** Steam or GOG installation of Fallout Tactics. `BOS.exe` must have the SHA-256 `c5b91fe56ef8de118ce22ccd5e6512f217ca16c8b8758ea14c626229eb5a4e40`; the build checks it.
 
 No Python packages are needed.
 

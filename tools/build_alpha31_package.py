@@ -2,13 +2,13 @@
 """Build the installer of Fallout Tactics Co-op 1.4 from this repository and your own copy of the game.  See docs/BUILDING.md.
 
 usage: build_alpha31_package.py --original GAME_FOLDER --stage NEW_FOLDER
-           ( --from-installer Fallout-Tactics-Co-op-1.4.exe
+           ( --from-installer Fallout-Tactics-Co-op-1.4-Steam.exe [--setup SETUP.exe]
            | --python-runtime python-3.14.10-embed-amd64.zip --network-helper HELPER.zip [--own-helper] [--programs FOLDER] )
 
 The package grew out of the Alpha 3 package.  packaging/alpha3-base holds what the build still needs of it: its manifest, the recipe that
 makes the Alpha 3 program from the original BOS.exe, a mission recipe, and the modules that the installer carries in their Alpha 3 form
-(the build itself uses the current form in tools/).  Output: STAGE/Fallout-Tactics-Co-op-1.4.exe (the one-file Setup),
-STAGE/Fallout-Tactics-Co-op-1.4.zip (the same package) and STAGE/receipt.json.  --test adds -TEST to both names.
+(the build itself uses the current form in tools/).  Output: STAGE/Fallout-Tactics-Co-op-1.4-Steam.exe (the one-file Setup),
+STAGE/Fallout-Tactics-Co-op-1.4-Steam.zip (the same package) and STAGE/receipt.json.  --test adds -TEST to both names.
 The game folder is only read.
 """
 import argparse
@@ -138,9 +138,10 @@ def alpha3_program(original):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--original', required=True, help='your unmodified GOG game folder')
+    ap.add_argument('--original', required=True, help='your unmodified game folder (Steam or GOG)')
     ap.add_argument('--stage', required=True, help='a new folder for the result')
     ap.add_argument('--from-installer', help='take the Windows programs, the Python runtime and the Network Helper from this released installer')
+    ap.add_argument('--setup', help='with --from-installer: use this compiled Setup program in place of the one in that installer')
     ap.add_argument('--python-runtime', help='the pinned Python embeddable ZIP from python.org')
     ap.add_argument('--network-helper', help='the release ZIP of the Network Helper (pinned)')
     ap.add_argument('--own-helper', action='store_true', help='the Network Helper ZIP is your own build')
@@ -149,6 +150,8 @@ def main():
     a = ap.parse_args()
     if not a.from_installer and not (a.python_runtime and a.network_helper):
         ap.error('--from-installer, or --python-runtime and --network-helper, required')
+    if a.setup and not a.from_installer:
+        ap.error('--setup needs --from-installer')
     stage, original = Path(a.stage).absolute(), Path(a.original).absolute()
     fixture = stage / 'installer-fixture'
     assert not fixture.exists(), 'fresh stage required'
@@ -173,13 +176,13 @@ def main():
     files[PLAYER_README] = (ROOT / PLAYER_README_SOURCE).read_bytes()
     assert not [name for name, data in files.items() if any(word in data for word in DIAGNOSTIC)]
     if a.from_installer:
-        windows = windows_frontend.released_members(a.from_installer)
+        windows = windows_frontend.released_members(ROOT, a.from_installer, a.setup)
     else:
         windows = windows_frontend.members(ROOT, a.python_runtime, a.network_helper, a.programs, a.own_helper)
     assert not set(windows) & set(files)
     files.update(windows)
     raw = (original / 'BOS.exe').read_bytes()
-    assert digest(raw) == 'c5b91fe56ef8de118ce22ccd5e6512f217ca16c8b8758ea14c626229eb5a4e40', 'the unmodified GOG BOS.exe is required'
+    assert digest(raw) == 'c5b91fe56ef8de118ce22ccd5e6512f217ca16c8b8758ea14c626229eb5a4e40', 'the unmodified BOS.exe is required'
     frozen_exe = alpha3_program(raw)
     assert digest(frozen_exe) == fmt.ALPHA3_COLD_MAP_IMAGE_SHA
     image = composition.authored_candidate(frozen_exe)
@@ -224,7 +227,7 @@ print(json.dumps(dict(solo=solo, generated={name:dict(bytes=len(data),sha256=has
                     files={name: stamp(data) for name, data in files.items()})
     raw_manifest = canonical(manifest)
     (fixture / MANIFEST).write_bytes(raw_manifest)
-    name = 'Fallout-Tactics-Co-op-1.4' + ('-TEST' if a.test else '')
+    name = 'Fallout-Tactics-Co-op-1.4-Steam' + ('-TEST' if a.test else '')
     archive = stage / (name + '.zip')
     out = subprocess.check_output([sys.executable, '-B', str(ROOT / 'tools/build_alpha02_package.py'),
         '--package-root', str(fixture), '--package-sha256', digest(raw_manifest), '--output', str(archive)], text=True)

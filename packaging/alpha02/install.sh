@@ -21,7 +21,7 @@ echo "  3) Bring saves from an earlier co-op folder"
 echo "  4) Uninstall"
 case $(ask 'Choose 1-4: ') in
 1)
-    source=$(ask 'Original GOG Fallout Tactics folder: ')
+    source=$(ask 'Original Fallout Tactics folder: ')
     target=$(ask 'New co-op game folder: ')
     solo=$(ask 'Also set up Solo Play in "'"$target"' Solo"? [y/N] ')
     old=$(ask 'Earlier co-op folder to bring saves from (empty for none): ')
@@ -35,7 +35,7 @@ case $(ask 'Choose 1-4: ') in
         echo "Installed, but not all saves were brought over.  Keep the earlier folder." >&2; exit 3; }
     echo "Installed and verified." ;;
 2)
-    source=$(ask 'Original GOG Fallout Tactics folder: ')
+    source=$(ask 'Original Fallout Tactics folder: ')
     # saves are only brought into the Solo Play folder that was set up for the game, beside it
     game=$(ask 'Co-op 1.4 game folder it belongs to (empty for none): ')
     if [ -n "$game" ]; then run install --source "$source" --solo "$game Solo" --for "$game"

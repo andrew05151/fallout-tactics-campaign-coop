@@ -28,8 +28,10 @@ DELTA_FORMAT='fot-alpha02-native-copy-1'
 CONTROL='.coop-alpha02'
 MANIFEST='packaging/alpha02/package-manifest.json'
 # Another package of this version with the same game and programs, by the SHA-256 of its manifest.  An installation it made can be checked
-# and added to: the first 1.4 package, before the license and the readme were replaced.
-SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',)
+# and added to: the first 1.4 package, before the license and the readme were replaced, and the published 1.4 package, whose Setup looks
+# for a GOG game only.
+SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',
+           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30')
 SOLO_PINS='packaging/alpha02/solo-maps.json'       # the unpacked payloads of the Solo Play maps, made by the package build
 SOLO_RECEIPT='coop-solo.json'                      # what the launcher checks before it starts Solo Play
 INVENTORY=CONTROL+'/inventory.json'                # every file the installation created: all that uninstall removes
@@ -1194,7 +1196,7 @@ def main(argv=None):
     except (zipfile.BadZipFile,zlib.error)as error:
         # a damaged or unexpected game archive (.bos) read while the original files were checked
         print('Co-op installation refused: a game archive could not be read ('+type(error).__name__+': '+str(error)[:200]
-              +'). Use an unmodified GOG Fallout Tactics folder.',file=sys.stderr);return 1
+              +'). Use an unmodified Fallout Tactics folder (Steam or GOG).',file=sys.stderr);return 1
     except (OSError,ValueError,KeyError,EOFError)as error:
         print('Co-op installation refused: '+str(error),file=sys.stderr);return 1
 
