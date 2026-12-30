@@ -403,6 +403,16 @@ def copy_source(source,stage,entries,progress,check):
     safe.require(safe.inventory(source)==entries,'Source tree changed during copy');input_files(source)
 
 
+def full_colour(stage):
+    """Steam's copy of the game comes with 16-bit colour, with which the game can stop at the start ("Could not create primary and back
+    surfaces"), as current Windows has 32-bit screen modes.  The new copy gets 32; the original folder keeps its setting."""
+    path=stage/SETTINGS
+    if not path.is_file():return
+    raw=safe.regular(path,1024*1024)
+    new=re.sub(rb'(?m)^(\{display\.bpp\} = \{)16(?=\}\r?$)',rb'\g<1>32',raw)
+    if new!=raw:safe._replace(path,new,safe.sha(raw))
+
+
 def long_path(path):
     """Windows: the path with its long names, so that a short 8.3 spelling of a folder leads to the same neighbours."""
     if os.name!='nt':return path
@@ -500,7 +510,7 @@ def install(source,target,package_root=ROOT,*,progress=None,check=no_cancel):
     stage,identity=fresh_stage(target,required)
     published=False
     try:
-        copy_source(source,stage,entries,progress,check)
+        copy_source(source,stage,entries,progress,check);full_colour(stage)
         merged_namespace(source,owned_files)
         progress('Installing mod files...')
         control=stage/CONTROL;control.mkdir();safe.write_new(control/'original-BOS.exe',original)
@@ -551,7 +561,7 @@ def install_solo(source,target,package_root=ROOT,*,progress=None,check=no_cancel
     published=False
     try:
         merged_namespace(source,set(outputs)|{SOLO_RECEIPT,INVENTORY})
-        copy_source(source,stage,entries,progress,check)
+        copy_source(source,stage,entries,progress,check);full_colour(stage)
         progress('Installing Solo Play files...')
         for name,raw in outputs.items():
             path=stage/name;path.parent.mkdir(parents=True,exist_ok=True)

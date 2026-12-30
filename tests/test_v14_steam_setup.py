@@ -53,6 +53,41 @@ class SteamFiles(unittest.TestCase):
                     self.assertIn('Steam', line, name)
 
 
+class ColourDepth(unittest.TestCase):
+    """The copy of a Steam game starts with 32-bit colour; nothing else in its settings changes."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.stage = Path(folder.name).resolve()
+        self.config = self.stage / 'core/bos.cfg'
+        self.config.parent.mkdir()
+
+    def after(self, raw):
+        self.config.write_bytes(raw)
+        frontend.install.full_colour(self.stage)
+        self.assertEqual([path.name for path in self.config.parent.iterdir()], ['bos.cfg'])
+        return self.config.read_bytes()
+
+    def test_sixteen_becomes_thirty_two(self):
+        for end in (b'\r\n', b'\n'):
+            steam = end.join((b'{display.bpp} = {16}', b'{display.width} = {1024}', b'{game.other} = {16}', b'{x.display.bpp} = {16}', b''))
+            self.assertEqual(self.after(steam), steam.replace(b'{display.bpp} = {16}', b'{display.bpp} = {32}', 1))
+
+    def test_every_other_setting_stays(self):
+        for raw in (b'{display.bpp} = {32}\r\n', b'{display.bpp} = {0}\r\n', b'{display.bpp} = {160}\r\n', b'', b'\xe9\xff'):
+            self.assertEqual(self.after(raw), raw)
+
+    def test_a_game_without_settings_is_no_problem(self):
+        frontend.install.full_colour(self.stage)
+        self.assertEqual(list(self.config.parent.iterdir()), [])
+
+    def test_both_kinds_of_installation_do_it_before_the_inventory(self):
+        source = (ROOT / 'packaging/alpha02/alpha02_install.py').read_text()
+        for name in ('def install(', 'def install_solo('):
+            body = source[source.index(name):].split('\ndef ', 1)[0]
+            self.assertLess(body.index('full_colour(stage)'), body.index('write_inventory(stage'))
+
+
 class ReleasedPrograms(unittest.TestCase):
     """--from-installer and --setup accept only the programs that build.json names."""
     def setUp(self):
