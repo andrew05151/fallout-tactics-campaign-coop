@@ -2,6 +2,8 @@
 
 **Version 1.4 — First public release | Windows PC**
 
+## [⬇ Download V1.4](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4)
+
 Play the original Fallout Tactics campaign together with a friend.
 
 Fallout Tactics Co-op is a native two-player cooperative campaign mod built on the game's original multiplayer engine. Instead of fighting each other in multiplayer battles, you share a Brotherhood squad and experience the original campaign together, from the first mission to the finale.
@@ -33,7 +35,7 @@ Both players need:
 ## Installation
 
 1. Install Fallout Tactics from GOG.
-2. Download and run `Fallout-Tactics-Co-op-1.4.exe`.
+2. Download `Fallout-Tactics-Co-op-1.4.exe` from the [V1.4 release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4) and run it.
 3. Select your original game folder if Setup has not found it automatically.
 4. Choose a separate installation folder, outside Program Files and cloud-synchronized folders.
 5. Choose any optional features, including Solo Play and a desktop shortcut. If updating from an earlier Co-op version, you can also import your existing saves.
