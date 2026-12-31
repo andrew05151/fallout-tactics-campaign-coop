@@ -1,8 +1,8 @@
 # Building
 
-The result is the installer `Fallout-Tactics-Co-op-1.4-Steam.exe`, for Steam and GOG copies of the game. The build only reads your game folder.
+The result is `Fallout-Tactics-Co-op-1.4-Steam.exe`, the alternative 1.4 installer for Steam copies of the game. The build only reads your game folder.
 
-The first 1.4 installer, `Fallout-Tactics-Co-op-1.4.exe`, was built from the tag `v1.4`; use that tag and its own notes to rebuild it. Both install the same game program and play together.
+The standard 1.4 installer, `Fallout-Tactics-Co-op-1.4.exe`, was built from the tag `v1.4`; use that tag and its own notes to rebuild it. Both install the same game program and play together.
 
 ## What you need
 

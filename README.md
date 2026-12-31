@@ -26,16 +26,23 @@ The mod is free and designed to preserve the original story, atmosphere and game
 
 Both players need:
 
-- An unmodified English copy of Fallout Tactics from Steam or GOG (without other mods or patches).
+- An unmodified English copy of Fallout Tactics from Steam or GOG (without other mods or patches). Other language editions have not been tested.
 - Windows 10 or 11.
 - A local NTFS drive with approximately 1.7 GB of free space (an additional 1.7 GB for optional Solo Play, plus space for saves).
-- The same version of Fallout Tactics Co-op. The Steam installer and the standard 1.4 installer are the same version, so Steam and GOG players can play together.
+- The same version of Fallout Tactics Co-op. Both installers below install the same version 1.4, so Steam and GOG players can play together.
 - DirectPlay, which the installer and launcher can help enable.
 
 ## Installation
 
 1. Install Fallout Tactics from Steam or GOG.
-2. Download `Fallout-Tactics-Co-op-1.4-Steam.exe` from the [V1.4 release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4) and run it. It works with both the Steam and the GOG copy. (`Fallout-Tactics-Co-op-1.4.exe` is the earlier installer of the same version, made for the GOG copy.)
+2. Download the installer for your copy from the [V1.4 release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/tag/v1.4) and run it:
+
+   | Your copy | Installer |
+   |---|---|
+   | GOG | `Fallout-Tactics-Co-op-1.4.exe` |
+   | Steam | `Fallout-Tactics-Co-op-1.4-Steam.exe` |
+
+   The Steam installer is an alternative download, not a different version of the mod: the gameplay is the same. It only adds the search for Steam copies and a display setting that they need.
 3. Select your original game folder if Setup has not found it automatically. In Steam, right-click the game and choose **Manage > Browse local files** to see where it is.
 4. Choose a separate installation folder, outside Program Files, your Steam library and cloud-synchronized folders.
 5. Choose any optional features, including Solo Play and a desktop shortcut. If updating from an earlier Co-op version, you can also import your existing saves.
