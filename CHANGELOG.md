@@ -1,5 +1,14 @@
 # Changelog
 
+## Installer 1.4.1 (2027-01-02)
+
+An installer-only update. The game, the launcher and the Network Helper are the same as in 1.4. Working 1.4 installations do not need to update, and players with 1.4 and 1.4.1 can play together.
+
+- One installer for Steam and GOG copies. It replaces the two separate 1.4 installers.
+- Setup accepts a game with the high-resolution patch that comes with the Steam version. Your original game folder is not changed.
+- If a security program blocks a file during installation, Setup names the file and the reason instead of "[Errno 22] Invalid argument".
+- If `BOS.exe` was changed by another patch or mod, Setup says how to restore it.
+
 ## 1.4 (2026-12-29), first public release
 
 - The whole original campaign for two players: all 20 numbered missions, Springfield, the five bunkers, World Map travel, random and special encounters, and the endings.

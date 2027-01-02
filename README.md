@@ -4,6 +4,8 @@
 
 ## [⬇ Download](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/latest)
 
+**Installer 1.4.1 is an installer-only update.** The game itself is still version 1.4. If your 1.4 installation works, you do not need to update, and you can play with someone who installed with 1.4.1.
+
 Play the original Fallout Tactics campaign together with a friend.
 
 Fallout Tactics Co-op is a native two-player cooperative campaign mod built on the game's original multiplayer engine. Instead of fighting each other in multiplayer battles, you share a Brotherhood squad and experience the original campaign together, from the first mission to the finale.
@@ -35,7 +37,7 @@ Both players need:
 ## Installation
 
 1. Install Fallout Tactics from Steam or GOG.
-2. Download `Fallout-Tactics-Co-op-1.4.1-Setup.exe` from the [release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/latest) and run it. It is the one installer for Steam and GOG copies.
+2. Download `Fallout-Tactics-Co-op-1.4.1-Setup.exe` from the [release page](https://github.com/andrew05151/fallout-tactics-campaign-coop/releases/latest) and run it. It is the recommended installer for both Steam and GOG copies and replaces the two separate 1.4 installers.
 3. Select your original game folder if Setup has not found it automatically. In Steam, right-click the game and choose **Manage > Browse local files** to see where it is.
 4. Choose a separate installation folder, outside Program Files, your Steam library and cloud-synchronized folders.
 5. Choose any optional features, including Solo Play and a desktop shortcut. If updating from an earlier Co-op version, you can also import your existing saves.
@@ -117,7 +119,7 @@ Third-party components keep their own licenses, including the MIT-licensed parts
 
 ## Source and building
 
-This repository holds the source of version 1.4: the engine and campaign changes, the launcher, the installer and the Network Helper. It contains no original game files. To build the installer you need your own unmodified English Steam or GOG copy of the game.
+This repository holds the source of version 1.4 and of its installer 1.4.1: the engine and campaign changes, the launcher, the installer and the Network Helper. It contains no original game files. To build the installer you need your own unmodified English Steam or GOG copy of the game.
 
 - [Building the installer](docs/BUILDING.md)
 - [How the mod is put together](docs/ARCHITECTURE.md)
