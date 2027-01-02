@@ -28,7 +28,7 @@ The result is identical to the release:
 
 | File | SHA-256 |
 |---|---|
-| `Fallout-Tactics-Co-op-1.4.1-Setup.exe` | `e1e566f13a1a3160b206bf402ea7e647ba8c4d5ca5bce841ca9fb0ba1ebf4aad` |
+| `Fallout-Tactics-Co-op-1.4.1-Setup.exe` | `43e2bd8146dbbd5d4c0e885617391eb40774f729c61a29e23646fa5017996a2b` |
 | `BOS.exe`, the game program that Setup builds on the player's PC | `0bbe1c0fbff313655b5a6087dfce5acab4325acb98367e457ecb21d7277d2a76` |
 
 `--stage` must be a new folder. It also receives `installer-fixture/` (the unpacked package) and `receipt.json`.
