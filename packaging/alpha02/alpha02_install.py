@@ -305,7 +305,7 @@ def original_program(source):
         for offset,before,_ in HIRES_BYTES:undone[offset]=before
         raw=bytes(undone)
     safe.require(safe.sha(raw)==ORIGINAL_SHA,'Unsupported original input: BOS.exe.  Another patch or mod changed it, or it is from another '
-        'edition of the game.  Steam can restore it: Properties, Installed Files, Verify integrity of game files')
+        'edition of the game.  Steam can restore it: Properties, Installed Files, Verify integrity of game files.')
     return raw
 
 
@@ -539,7 +539,7 @@ def install(source,target,package_root=ROOT,*,progress=None,check=no_cancel):
         control=stage/CONTROL;control.mkdir();safe.write_new(control/'original-BOS.exe',original)
         for name,raw in outputs.items():
             path=stage/name;path.parent.mkdir(parents=True,exist_ok=True)
-            if name=='BOS.exe':safe._replace(path,raw,safe.sha(safe.regular(source/name)))
+            if name=='BOS.exe':safe._replace(path,raw,safe.sha(safe.regular(path)))      # the copy of the source's own file
             elif name in REPLACED:safe._replace(path,raw,REPLACED[name])      # the copy of the source's own file
             else:safe.write_new(path,raw)
         for name,raw in files.items():
@@ -630,13 +630,15 @@ def open_error(path,access):
 def blocked(error):
     """What to say when Windows refuses a file because a security program reports it, or None.  Python names that only "[Errno 22] Invalid
     argument", so the same file is asked for once more for the error of Windows itself."""
-    if not WINDOWS or not isinstance(error,OSError)or not error.filename:return None
+    if not WINDOWS or not isinstance(error,OSError)or not isinstance(error.filename,(str,os.PathLike)):return None
     code=getattr(error,'winerror',None)
-    if code is None and error.errno==errno.EINVAL:code=open_error(error.filename,GENERIC_READ)
+    if code is None and error.errno==errno.EINVAL:
+        try:code=open_error(error.filename,GENERIC_READ)
+        except Exception:return None                                          # the first error is the one to report
     if code not in(225,226):return None                                       # ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
     return ('Windows blocked the file %s, because a security program reports it as a threat (Windows error %d).  Its name for the threat is in '
-        'Windows Security, Virus & threat protection, Protection history, or in the history of your own security program.  Please report it '
-        'with this log.'%(error.filename,code))
+        'Windows Security, Virus & threat protection, Protection history, or in the history of your own security program.  Please report '
+        'it.'%(error.filename,code))
 
 
 def running_images():

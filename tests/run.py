@@ -44,9 +44,10 @@ def run(name):
     """One module, started only when there is memory for it: a module that runs already may still grow to its full size."""
     global running
     with guard:
-        end = time.monotonic() + 600
-        while (free := available()) is not None and free < RESERVE + NEEDS * (1 + running / 2):
-            if not running and time.monotonic() > end:
+        end = None                                          # the time limit counts only while nothing runs that could free memory
+        while (free := available()) is not None and free < (RESERVE + NEEDS * (1 + running / 2) if running else NEEDS):
+            end = None if running else end or time.monotonic() + 600
+            if end and time.monotonic() > end:
                 return name, 1, f'Not run: only {free // 1024} MB of memory are free.'
             guard.wait(2)
         running += 1

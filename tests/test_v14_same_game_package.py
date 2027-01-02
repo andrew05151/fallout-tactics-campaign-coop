@@ -1,4 +1,4 @@
-"""Version 1.4: the installer with the new license recognizes a game folder of the two earlier 1.4 packages, and nothing else."""
+"""Version 1.4: the installer with the new license recognizes a game folder of the three earlier 1.4 packages, and nothing else."""
 from pathlib import Path
 import sys
 import tempfile

@@ -76,6 +76,20 @@ class BlockedFile(unittest.TestCase):
             self.assertIn('Protection history', text)
             self.assertNotRegex(text.lower(), 'turn off|disable|exclu')
 
+    def test_an_error_of_windows_itself_needs_no_second_look(self):
+        error = OSError(errno.EINVAL, 'Operation did not complete', 'C:\\x\\Setup.exe')
+        error.winerror = 225
+        self.assertIn('Windows error 225', self.say(error, 0))
+
+    def test_a_failure_while_asking_keeps_the_first_error(self):
+        def fails(path, access):
+            raise ImportError('_ctypes')
+        with patch.object(install, 'WINDOWS', True), patch.object(install, 'open_error', fails):
+            self.assertIsNone(install.blocked(OSError(errno.EINVAL, 'Invalid argument', 'C:\\x')))
+
+    def test_a_file_number_is_not_a_name(self):
+        self.assertIsNone(self.say(OSError(errno.EINVAL, 'Invalid argument', 7), 225))
+
     def test_other_errors_keep_their_own_words(self):
         self.assertIsNone(self.say(OSError(errno.EINVAL, 'Invalid argument', 'C:\\x'), 123))
         self.assertIsNone(self.say(OSError(errno.EINVAL, 'Invalid argument', 'C:\\x'), 0))
