@@ -26,7 +26,7 @@ The mod is free and designed to preserve the original story, atmosphere and game
 
 Both players need:
 
-- An unmodified English copy of Fallout Tactics from Steam or GOG (without other mods or patches). Other language editions have not been tested.
+- An unmodified English copy of Fallout Tactics from Steam or GOG (without other mods or patches; the high-resolution patch that comes with the Steam game is allowed). Other language editions have not been tested.
 - Windows 10 or 11.
 - A local NTFS drive with approximately 1.7 GB of free space (an additional 1.7 GB for optional Solo Play, plus space for saves).
 - The same version of Fallout Tactics Co-op. Both installers below install the same version 1.4, so Steam and GOG players can play together.

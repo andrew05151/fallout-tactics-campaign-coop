@@ -29,9 +29,10 @@ CONTROL='.coop-alpha02'
 MANIFEST='packaging/alpha02/package-manifest.json'
 # Another package of this version with the same game and programs, by the SHA-256 of its manifest.  An installation it made can be checked
 # and added to: the first 1.4 package, before the license and the readme were replaced, and the published 1.4 package, whose Setup looks
-# for a GOG game only.
+# for a GOG game only, and the first 1.4 package for Steam copies.
 SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',
-           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30')
+           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30',
+           'a4d9fb1d1f7819997dd21cff68b56a0a43acdefe2df8627cbc97d63dfd458f3b')
 SOLO_PINS='packaging/alpha02/solo-maps.json'       # the unpacked payloads of the Solo Play maps, made by the package build
 SOLO_RECEIPT='coop-solo.json'                      # what the launcher checks before it starts Solo Play
 INVENTORY=CONTROL+'/inventory.json'                # every file the installation created: all that uninstall removes
@@ -82,6 +83,10 @@ NATIVE_RECIPE='packaging/alpha02/native.recipe.json'
 MISSION_RECIPE='packaging/alpha02/mp22.recipe.json'
 ORIGINAL_SHA='c5b91fe56ef8de118ce22ccd5e6512f217ca16c8b8758ea14c626229eb5a4e40'
 ORIGINAL_BYTES=5345342
+# Steam ships a high-resolution patch (FOT_HiRes_Patch.exe) that changes six bytes of BOS.exe, and the result as BOS_HR.exe.  The offsets and
+# both values of each byte are the ones in its readme.
+HIRES_SHA='ae7ddade7f3c5c48552b54f72b795b3919477b789bba7c910db46c8e75c812d0'
+HIRES_BYTES=((0xb345e,0x75,0x7c),(0xb3466,0x74,0x7d),(0x254638,0x75,0x7c),(0x254640,0x75,0x7c),(0x25464c,0x75,0x7c),(0x254654,0x75,0x7c))
 MISSION_RECIPE_SHA='45c7367179a30c1121cb9140e7847bd7784a8a2bf42cbba0722901fd6f6bb70c'
 MAX_PACKAGE_FILES=1024      # source members of one package (the Alpha 5 package has about 510; 512 was the limit up to the cp3j build)
 MAX_NATIVE_INSERT=1024*1024
@@ -291,8 +296,23 @@ def generated_missions(source,mission_recipe):
     return generated
 
 
+def original_program(source):
+    """The original BOS.exe of a game folder.  Where only the high-resolution patch was applied, it is undone in memory; the folder itself
+    is never changed.  Any other program is refused: BOS.exe of the co-op game is built from parts of exactly this one."""
+    raw=safe.regular(source/'BOS.exe')
+    if safe.sha(raw)==HIRES_SHA:
+        undone=bytearray(raw)
+        for offset,before,_ in HIRES_BYTES:undone[offset]=before
+        raw=bytes(undone)
+    safe.require(safe.sha(raw)==ORIGINAL_SHA,'Unsupported original input: BOS.exe.  Another patch or mod changed it, or it is from another '
+        'edition of the game.  Steam can restore it: Properties, Installed Files, Verify integrity of game files')
+    return raw
+
+
 def input_files(source):
+    original_program(source)
     for name,digest in ORIGINALS.items():
+        if name=='BOS.exe':continue
         safe.require(safe.sha(safe.regular(source/name))==digest,'Unsupported original input: '+name)
 
 
@@ -501,7 +521,7 @@ def install(source,target,package_root=ROOT,*,progress=None,check=no_cancel):
     entries=clean_source(source,files)
     owned_files=set(files)|OUTPUTS|{CONTROL+'/original-BOS.exe',CONTROL+'/ownership.json',INVENTORY}
     merged_namespace(source,owned_files)
-    original=safe.regular(source/'BOS.exe')
+    original=original_program(source)
     check();progress('Building and validating mod files...')
     outputs=generated_missions(source,safe.document(files[MISSION_RECIPE]))
     outputs['BOS.exe']=reconstruct_native(original,native_document(files[NATIVE_RECIPE]))
@@ -519,7 +539,7 @@ def install(source,target,package_root=ROOT,*,progress=None,check=no_cancel):
         control=stage/CONTROL;control.mkdir();safe.write_new(control/'original-BOS.exe',original)
         for name,raw in outputs.items():
             path=stage/name;path.parent.mkdir(parents=True,exist_ok=True)
-            if name=='BOS.exe':safe._replace(path,raw,ORIGINAL_SHA)
+            if name=='BOS.exe':safe._replace(path,raw,safe.sha(safe.regular(source/name)))
             elif name in REPLACED:safe._replace(path,raw,REPLACED[name])      # the copy of the source's own file
             else:safe.write_new(path,raw)
         for name,raw in files.items():
@@ -554,7 +574,7 @@ def install_solo(source,target,package_root=ROOT,*,progress=None,check=no_cancel
     manifest,files=package(package_root);input_files(source)
     entries=clean_source(source,files)
     safe.require(SOLO_PINS in files,'The package carries no Solo Play pins')
-    original=safe.regular(source/'BOS.exe')
+    original=original_program(source)
     check();progress('Building the Solo Play maps...')
     outputs=solo_maps.build(source,safe.regular)
     safe.require(solo_maps.pins(outputs)==safe.document(files[SOLO_PINS]),'Solo Play maps differ from the release')
@@ -583,7 +603,7 @@ def install_solo(source,target,package_root=ROOT,*,progress=None,check=no_cancel
 
 WINDOWS=os.name=='nt'
 SHARING=(32,33)                                    # ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION: another program holds the file
-FILE_DELETE,GENERIC_WRITE=0x00010000,0x40000000
+FILE_DELETE,GENERIC_WRITE,GENERIC_READ=0x00010000,0x40000000,0x80000000
 
 
 def windows_kernel():
@@ -605,6 +625,18 @@ def open_error(path,access):
     handle=kernel.CreateFileW(str(path),access,7,None,3,0x00200000,None)      # OPEN_EXISTING, a link itself
     if handle==wintypes.HANDLE(-1).value:return ctypes.get_last_error()
     kernel.CloseHandle(handle);return 0
+
+
+def blocked(error):
+    """What to say when Windows refuses a file because a security program reports it, or None.  Python names that only "[Errno 22] Invalid
+    argument", so the same file is asked for once more for the error of Windows itself."""
+    if not WINDOWS or not isinstance(error,OSError)or not error.filename:return None
+    code=getattr(error,'winerror',None)
+    if code is None and error.errno==errno.EINVAL:code=open_error(error.filename,GENERIC_READ)
+    if code not in(225,226):return None                                       # ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
+    return ('Windows blocked the file %s, because a security program reports it as a threat (Windows error %d).  Its name for the threat is in '
+        'Windows Security, Virus & threat protection, Protection history, or in the history of your own security program.  Please report it '
+        'with this log.'%(error.filename,code))
 
 
 def running_images():
@@ -1211,7 +1243,7 @@ def main(argv=None):
         print('Co-op installation refused: a game archive could not be read ('+type(error).__name__+': '+str(error)[:200]
               +'). Use an unmodified Fallout Tactics folder (Steam or GOG).',file=sys.stderr);return 1
     except (OSError,ValueError,KeyError,EOFError)as error:
-        print('Co-op installation refused: '+str(error),file=sys.stderr);return 1
+        print('Co-op installation refused: '+(blocked(error)or str(error)),file=sys.stderr);return 1
 
 
 if __name__=='__main__':raise SystemExit(main())

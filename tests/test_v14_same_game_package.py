@@ -41,10 +41,11 @@ class SameGamePackage(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
-    def test_the_release_names_the_first_and_the_published_package(self):
+    def test_the_release_names_the_first_and_both_published_packages(self):
         source = (ROOT / 'packaging/alpha02/alpha02_install.py').read_text()
         self.assertIn("SAME_GAME=('cebc23c87400538760857fb5d31d0189406d627a019f0279a2ead70b11acbdf4',\n"
-                      "           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30')\n", source)
+                      "           'a1d15dbe1bfa7c745b3de7b92f3128494f6e8c4c533afd93d123498fddb06d30',\n"
+                      "           'a4d9fb1d1f7819997dd21cff68b56a0a43acdefe2df8627cbc97d63dfd458f3b')\n", source)
 
     def test_both_packages_of_the_version_pass(self):
         for raw, notice in ((self.first, b'first'), (self.current, b'second')):
