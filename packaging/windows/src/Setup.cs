@@ -22,16 +22,17 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Fallout Tactics: Co-op 1.4 Setup")]
+[assembly: AssemblyTitle("Fallout Tactics: Co-op 1.4.1 Setup")]
 [assembly: AssemblyProduct("Fallout Tactics: Co-op 1.4")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 namespace FalloutCoop
 {
     internal static class SetupProgram
     {
-        internal const string Title = "Fallout Tactics: Co-op 1.4 Setup";
+        // 1.4.1 is a newer Setup for the same game 1.4: the game, its launcher, the shortcuts and the uninstall entry keep that number.
+        internal const string Title = "Fallout Tactics: Co-op 1.4.1 Setup";
         internal const string Program = "Fallout Tactics Co-op Setup.exe";
         internal const string Launcher = "Fallout Co-op Launcher.exe";
         // Version 1.4 is installed beside versions 1.0, 1.1, 1.2 and 1.3 and leaves them alone, their Start menu and desktop shortcuts included.

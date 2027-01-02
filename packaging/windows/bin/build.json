@@ -7,13 +7,13 @@
   },
   "Fallout Tactics Co-op Setup.exe": {
    "bytes": 201216,
-   "sha256": "7f788a128c4869a0942a6ee6062721e6aa000d3ee5f39ee3345d9d5aa99a3ed6"
+   "sha256": "a60cb7954bb43987d30e413da17d4e9b977157548d1923ad9d4e5ffd16a165b7"
   }
  },
  "sources": {
   "Common.cs": "518ecfd73b1f7df51614417a25c10f8192746f53e44ff92e29f663b0ad02ac74",
   "Launcher.cs": "9a448793dbcd89f8c5bcbe5e1bad9321c4fb2a343fadb58d27e7b92ade72f417",
-  "Setup.cs": "f408824397d834f75bb25b04e11bc1397a6270ca58330048b29907bbee0a4fd5",
+  "Setup.cs": "c03c70e9cdbb23b3417d31523a0a49fb530f83ccad62652d96a047ceea370650",
   "app.manifest": "9b49c29e5facd0061148abdaab7f061b7f7773637c5fde876e9fa9b687d41c5b"
  }
 }

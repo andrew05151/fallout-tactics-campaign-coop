@@ -1,8 +1,8 @@
 # Building
 
-The result is `Fallout-Tactics-Co-op-1.4-Steam.exe`, the alternative 1.4 installer for Steam copies of the game. The build only reads your game folder.
+The result is `Fallout-Tactics-Co-op-1.4.1-Setup.exe`, the installer for Steam and GOG copies of the game. The build only reads your game folder.
 
-The standard 1.4 installer, `Fallout-Tactics-Co-op-1.4.exe`, was built from the tag `v1.4`; use that tag and its own notes to rebuild it. Both install the same game program and play together.
+It replaces the two 1.4 installers: the standard one was built from the tag `v1.4`, the one for Steam copies from commit `6ae4e25`; use those and their own notes to rebuild them. All three install the same game program and play together.
 
 ## What you need
 
@@ -19,16 +19,16 @@ If you have the released installer, the build can take the parts from it that we
 ```sh
 python3 -B tools/build_alpha31_package.py \
     --original "/path/to/Fallout Tactics" \
-    --from-installer Fallout-Tactics-Co-op-1.4-Steam.exe \
+    --from-installer Fallout-Tactics-Co-op-1.4.1-Setup.exe \
     --stage build
-sha256sum build/Fallout-Tactics-Co-op-1.4-Steam.exe
+sha256sum build/Fallout-Tactics-Co-op-1.4.1-Setup.exe
 ```
 
 The result is identical to the release:
 
 | File | SHA-256 |
 |---|---|
-| `Fallout-Tactics-Co-op-1.4-Steam.exe` | `e1e566f13a1a3160b206bf402ea7e647ba8c4d5ca5bce841ca9fb0ba1ebf4aad` |
+| `Fallout-Tactics-Co-op-1.4.1-Setup.exe` | `e1e566f13a1a3160b206bf402ea7e647ba8c4d5ca5bce841ca9fb0ba1ebf4aad` |
 | `BOS.exe`, the game program that Setup builds on the player's PC | `0bbe1c0fbff313655b5a6087dfce5acab4325acb98367e457ecb21d7277d2a76` |
 
 `--stage` must be a new folder. It also receives `installer-fixture/` (the unpacked package) and `receipt.json`.

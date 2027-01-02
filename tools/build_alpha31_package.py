@@ -2,13 +2,13 @@
 """Build the installer of Fallout Tactics Co-op 1.4 from this repository and your own copy of the game.  See docs/BUILDING.md.
 
 usage: build_alpha31_package.py --original GAME_FOLDER --stage NEW_FOLDER
-           ( --from-installer Fallout-Tactics-Co-op-1.4-Steam.exe [--setup SETUP.exe]
+           ( --from-installer Fallout-Tactics-Co-op-1.4.1-Setup.exe [--setup SETUP.exe]
            | --python-runtime python-3.14.10-embed-amd64.zip --network-helper HELPER.zip [--own-helper] [--programs FOLDER] )
 
 The package grew out of the Alpha 3 package.  packaging/alpha3-base holds what the build still needs of it: its manifest, the recipe that
 makes the Alpha 3 program from the original BOS.exe, a mission recipe, and the modules that the installer carries in their Alpha 3 form
-(the build itself uses the current form in tools/).  Output: STAGE/Fallout-Tactics-Co-op-1.4-Steam.exe (the one-file Setup),
-STAGE/Fallout-Tactics-Co-op-1.4-Steam.zip (the same package) and STAGE/receipt.json.  --test adds -TEST to both names.
+(the build itself uses the current form in tools/).  Output: STAGE/Fallout-Tactics-Co-op-1.4.1-Setup.exe (the one-file Setup),
+STAGE/Fallout-Tactics-Co-op-1.4.1-Setup.zip (the same package) and STAGE/receipt.json.  --test adds -TEST to both names.
 The game folder is only read.
 """
 import argparse
@@ -227,7 +227,7 @@ print(json.dumps(dict(solo=solo, generated={name:dict(bytes=len(data),sha256=has
                     files={name: stamp(data) for name, data in files.items()})
     raw_manifest = canonical(manifest)
     (fixture / MANIFEST).write_bytes(raw_manifest)
-    name = 'Fallout-Tactics-Co-op-1.4-Steam' + ('-TEST' if a.test else '')
+    name = 'Fallout-Tactics-Co-op-1.4.1-Setup' + ('-TEST' if a.test else '')
     archive = stage / (name + '.zip')
     out = subprocess.check_output([sys.executable, '-B', str(ROOT / 'tools/build_alpha02_package.py'),
         '--package-root', str(fixture), '--package-sha256', digest(raw_manifest), '--output', str(archive)], text=True)

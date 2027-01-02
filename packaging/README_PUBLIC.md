@@ -27,13 +27,13 @@ Both players need:
 - An unmodified English copy of Fallout Tactics from Steam or GOG (without other mods or patches; the high-resolution patch that comes with the Steam game is allowed).
 - Windows 10 or 11.
 - A local NTFS drive with approximately 1.7 GB of free space (an additional 1.7 GB for optional Solo Play, plus space for saves).
-- The same version of Fallout Tactics Co-op. The Steam installer and the standard 1.4 installer are the same version, so Steam and GOG players can play together.
+- The same version of Fallout Tactics Co-op. Installer 1.4.1 and the earlier 1.4 installers install the same game, so all of these players can play together, on Steam and GOG.
 - DirectPlay, which the installer and launcher can help enable.
 
 ## Installation
 
 1. Install Fallout Tactics from Steam or GOG.
-2. Download and run `Fallout-Tactics-Co-op-1.4-Steam.exe`. It works with both the Steam and the GOG copy.
+2. Download and run `Fallout-Tactics-Co-op-1.4.1-Setup.exe`. It is the one installer for Steam and GOG copies.
 3. Select your original game folder if Setup has not found it automatically. In Steam, right-click the game and choose **Manage > Browse local files** to see where it is.
 4. Choose a separate installation folder, outside Program Files, your Steam library and cloud-synchronized folders.
 5. Choose any optional features, including Solo Play and a desktop shortcut. If updating from an earlier Co-op version, you can also import your existing saves.
@@ -42,6 +42,8 @@ Both players need:
 Setup creates a separate copy of the game. Your original Fallout Tactics installation is not modified, and the download does not include the original game.
 
 The installer is unsigned, so Windows may display a security warning. Only run the installer obtained from the official release page.
+
+Some security programs, Microsoft Defender among them, have reported earlier 1.4 installers as a threat and blocked them. If that happens, leave your protection on, compare the file's SHA-256 with the one on the release page, and report it to us with the name that your security program shows.
 
 ## How to play
 
